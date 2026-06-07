@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Prompt Watch Settings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: sans-serif; padding: 15px; background: #f0f0f0; }
+    .item { margin-bottom: 15px; background: white; padding: 10px; border-radius: 5px; }
+    label { font-weight: bold; display: block; margin-bottom: 5px; }
+    input[type="text"], textarea, select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    textarea { height: 80px; }
+    .url-input { margin-bottom: 5px; }
+    button { width: 100%; padding: 12px; background: #007aff; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <h2>AI アプリ設定</h2>
+
+  <div class="item">
+    <label>AIへのプロンプト</label>
+    <textarea id="prompt" placeholder="例: 取得した天気データを元に、今日と明日の天気を大きく、中央にアイコンと気温を描画して。"></textarea>
+  </div>
+
+  <div class="item">
+    <label>表示解像度</label>
+    <select id="resolution">
+      <option value="200x228">200x228 (Default)</option>
+      <option value="144x168">144x168 (Pebble Classic/Time)</option>
+      <option value="180x180">180x180 (Pebble Time Round)</option>
+      <option value="260x260">260x260 (High-Res)</option>
+    </select>
+  </div>
+
+  <div class="item">
+    <label>更新間隔</label>
+    <select id="interval">
+      <option value="1">1分</option>
+      <option value="30">30分</option>
+      <option value="60">1時間</option>
+    </select>
+  </div>
+
+  <div class="item">
+    <label>データ取得URL (最大10個)</label>
+    <div id="url-container">
+      </div>
+  </div>
+
+  <button id="save-btn">設定を保存して時計に適用</button>
+
+  <script>
+    // URLパラメータの解析
+    function getQueryParam(name) {
+      var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+      return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+    }
+
+    // 10個のURL入力欄を動的生成
+    var container = document.getElementById('url-container');
+    var savedUrls = JSON.parse(getQueryParam('urls') || '[]');
+    for (var i = 0; i < 10; i++) {
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'url-input';
+      input.placeholder = 'URL ' + (i + 1);
+      input.value = savedUrls[i] || '';
+      container.appendChild(input);
+    }
+
+    // 初期値のセット
+    document.getElementById('prompt').value = getQueryParam('prompt') || '';
+    document.getElementById('resolution').value = getQueryParam('resolution') || '200x228';
+    document.getElementById('interval').value = getQueryParam('interval') || '30';
+
+    // 保存ボタンイベント
+    document.getElementById('save-btn').onclick = function() {
+      var urls = [];
+      var inputs = document.getElementsByClassName('url-input');
+      for (var i = 0; i < inputs.length; i++) {
+        if(inputs[i].value.trim() !== "") {
+          urls.push(inputs[i].value.trim());
+        }
+      }
+
+      var config = {
+        prompt: document.getElementById('prompt').value,
+        resolution: document.getElementById('resolution').value,
+        interval: document.getElementById('interval').value,
+        urls: urls
+      };
+
+      // PebbleKit JSへデータを返却して閉じる
+      window.location.href = 'pebblejs://close#' + encodeURIComponent(JSON.stringify(config));
+    };
+  </script>
+</body>
+</html>
